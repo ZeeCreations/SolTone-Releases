@@ -1,0 +1,17 @@
+# When a release here becomes public, tell the shared Registrar once which app it is. Two apps share this repo, so the
+# app comes from the tag: soltone-convert-v<version> or soltone-ringtones-v<version>.
+# This repo is public and only passes on a message. Nothing is built here; builds run on Zee's own machines.
+name: Notify the Registrar
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  notify:
+    if: startsWith(github.event.release.tag_name, 'soltone-convert-v') || startsWith(github.event.release.tag_name, 'soltone-ringtones-v')
+    uses: ZeeCreations/shared-workflows/.github/workflows/notify-registrar.yml@main
+    with:
+      app: ${{ startsWith(github.event.release.tag_name, 'soltone-convert-v') && 'soltone-convert' || 'soltone-ringtones' }}
+      tag: ${{ github.event.release.tag_name }}
+    secrets: inherit
